@@ -48,6 +48,15 @@ def acessar_portal_e_logar(page):
         raise RuntimeError("❌ Falha no login. Verifique as credenciais.")
     print("✅ Login realizado!")
 
+
+def salvar_captura_diagnostico(page, filial: str) -> None:
+    caminho = PASTA_ERROS / f"{filial}.png"
+    try:
+        page.screenshot(path=str(caminho))
+    except OSError as e:
+        print(f"   ⚠️ Não foi possível salvar a captura da filial {filial} em {caminho}: {e}")
+
+
 def baixar_planilhas() -> int:
     """Etapa 1: login no portal e download da planilha de cada filial em 1_downloads. Retorna quantas baixou."""
     with sync_playwright() as p:
@@ -103,7 +112,7 @@ def baixar_planilhas() -> int:
             if msg_vazio.is_visible() or not botao_exportar.is_visible():
                 print("   ⚪ Sem registros (botão de exportar não apareceu)")
                 sem_dados.append(filial)
-                page.screenshot(path=str(PASTA_ERROS / f"{filial}.png"))
+                salvar_captura_diagnostico(page, filial)
                 continue
 
             try:
